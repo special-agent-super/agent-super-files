@@ -1,170 +1,29 @@
 ---
+import SiteLayout from './SiteLayout.astro';
+import EntryRow from '../components/EntryRow.astro';
+import type { Entry, Kind } from '../utils/archive';
 import '../styles/editorial.css';
-import type { CollectionEntry } from 'astro:content';
-import StatusBadge from '../components/StatusBadge.astro';
-import EntryThumbnail from '../components/EntryThumbnail.astro';
 
 interface Props {
   title: string;
-  description: string;
-  entries: CollectionEntry<'entries'>[];
-  kind: 'file' | 'note' | 'artifact';
+  description?: string;
+  entries: Entry[];
+  kind?: Kind;
+  taxonomy?: 'artist' | 'topic';
 }
-
-const { title, description, entries, kind } = Astro.props;
-
-function archiveNumber(entry: CollectionEntry<'entries'>) {
-  if (entry.data.fileNo === undefined) return null;
-  return String(entry.data.fileNo).padStart(4, '0');
-}
-
-function entryUrl(entry: CollectionEntry<'entries'>) {
-  const section =
-    entry.data.kind === 'file'
-      ? 'files'
-      : entry.data.kind === 'note'
-      ? 'notes'
-      : 'artifacts';
-
-  return `/${section}/${entry.id}/`;
-}
-
-function formatDate(date: Date) {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric',
-  }).format(date);
-}
-
-function placeholderLetter(entry: CollectionEntry<'entries'>) {
-  if (entry.data.kind === 'file') return 'F';
-  if (entry.data.kind === 'note') return 'N';
-  return 'A';
-}
+const { title, description, entries, kind, taxonomy } = Astro.props;
+const count = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`;
 ---
-
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-
-    <title>{title} — Agent Super Files</title>
-    <meta name="description" content={description} />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:wght@400;600;700&display=swap"
-      rel="stylesheet"
-    />
-  </head>
-
-  <body>
-    <div class="page">
-
-      <div class="topline">
-        <a href="/" class="mark">ASF</a>
-        <span>AN IRREGULAR ARCHIVE OF ELECTRONIC MUSIC.</span>
-        <span>LOST RECORDINGS / OBSCURE RELEASES / UNNECESSARY RESEARCH</span>
-      </div>
-
-      <header class="site-header">
-        <a href="/" class="site-title">Agent Super Files</a>
-
-        <nav>
-          <a href="/files/" class={kind === 'file' ? 'active' : ''}>FILES</a>
-          <a href="/notes/" class={kind === 'note' ? 'active' : ''}>NOTES</a>
-          <a href="/artifacts/" class={kind === 'artifact' ? 'active' : ''}>ARTIFACTS</a>
-        </nav>
-      </header>
-
-      <main>
-        <header class="archive-header">
-          <div class="section-number">INDEX</div>
-
-          <div>
-            <h1>{title}</h1>
-            <p>{description}</p>
-          </div>
-
-          <div class="count">
-            <span>{String(entries.length).padStart(2, '0')}</span>
-            <small>ENTRIES</small>
-          </div>
-        </header>
-
-        {entries.length === 0 ? (
-          <div class="empty">
-            <span>NO ENTRIES YET.</span>
-          </div>
-        ) : (
-          <section class="entry-grid">
-            {entries.map((entry) => (
-              <article class="entry-card">
-                <a href={entryUrl(entry)} aria-label={`Read ${entry.data.title}`} class="entry-card__image-link">
-                  <EntryThumbnail entry={entry} compact />
-                </a>
-                <div class="entry-content">
-
-                  <div class="entry-topline">
-                    <span>
-                      {archiveNumber(entry)
-                        ? `${entry.data.kind.toUpperCase()} ${archiveNumber(entry)}`
-                        : entry.data.kind.toUpperCase()}
-                    </span>
-
-                    <StatusBadge status={entry.data.status} />
-                  </div>
-
-                  <h2>
-                    <a href={entryUrl(entry)}>
-                      {entry.data.title}
-                    </a>
-                  </h2>
-
-                  <p class="description">
-                    {entry.data.description}
-                  </p>
-
-                  <div class="meta">
-                    {entry.data.format && (
-                      <span>{entry.data.format}</span>
-                    )}
-
-                    {entry.data.artists.length > 0 && (
-                      <span>{entry.data.artists.join(', ')}</span>
-                    )}
-
-                    <span>{formatDate(entry.data.published)}</span>
-                  </div>
-
-                  {entry.data.topics.length > 0 && (
-                    <div class="topics">
-                      {entry.data.topics.slice(0, 4).map((topic) => (
-                        <span>{topic}</span>
-                      ))}
-                    </div>
-                  )}
-
-                  <a class="read-link" href={entryUrl(entry)}>
-                    OPEN →
-                  </a>
-
-                </div>
-              </article>
-            ))}
-          </section>
-        )}
-      </main>
-
-      <footer>
-        <span>AGENT SUPER FILES © {new Date().getFullYear()}</span>
-        <span>{title.toUpperCase()} INDEX</span>
-      </footer>
-
+<SiteLayout title={title} description={description} kind={kind}>
+  <header class="archive-header">
+    <div class="credit">
+      <span>{taxonomy ? `${taxonomy} index` : 'Index'}</span>
+      <span>{count}</span>
     </div>
-  </body>
-</html>
+    <h1>{title}</h1>
+    {description && <p>{description}</p>}
+  </header>
+  {entries.length
+    ? entries.map(entry => <EntryRow entry={entry} details={!!kind} />)
+    : <p>No entries yet.</p>}
+</SiteLayout>

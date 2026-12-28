@@ -1,0 +1,61 @@
+---
+import '../styles/home.css';
+import cdLogo from '../styles/cdr/asf-cdr.webp';
+import { archiveViews, shelves, type Kind } from '../utils/archive';
+
+interface Props {
+  title?: string;
+  description?: string;
+  kind?: Kind;
+  homeViews?: Awaited<ReturnType<typeof archiveViews>>;
+}
+
+const { title, description, kind, homeViews } = Astro.props;
+const home = !!homeViews;
+const views = homeViews ?? await archiveViews();
+const caption = 'An irregular archive of electronic music, lost recordings, obscure releases and unnecessary research.';
+const Logo = home ? 'h1' : 'div';
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content={description ?? caption} />
+    <title>{title ? `${title} — Agent Super Files` : 'Agent Super Files — An Irregular Archive of Electronic Music'}</title>
+  </head>
+  <body>
+    <div id="asf-cdr">
+      <div id="top" class="shelf">
+        <Logo class="disc">
+          <a href={home ? '#latest' : '/'}>
+            <img src={cdLogo.src} alt="Agent Super Files" width="540" height="540" />
+          </a>
+        </Logo>
+        <nav class="selector" aria-label="Main navigation">
+          <div class="views">
+            {views.map(view => (
+              <a href={`${home ? '' : '/'}#${view.id}`} aria-controls={home ? view.id : undefined}>
+                <span>{view.title}</span>
+              </a>
+            ))}
+          </div>
+          <div class="sections">
+            {Object.entries(shelves).map(([key, shelf]) => (
+              <a href={shelf.path} aria-current={key === kind ? (Astro.url.pathname === shelf.path ? 'page' : 'location') : undefined}>
+                <span>{shelf.label}</span>
+              </a>
+            ))}
+          </div>
+        </nav>
+      </div>
+      <div class="catalog">
+        <main><slot /></main>
+        <footer>
+          <p>{caption}</p>
+          {home ? views.map(view => <a href={`#${view.id}`}>Back to top</a>) : <a href="#top">Back to top</a>}
+        </footer>
+      </div>
+    </div>
+  </body>
+</html>

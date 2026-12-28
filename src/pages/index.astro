@@ -1,96 +1,16 @@
 ---
-import '../styles/home.css';
-import EntryThumbnail from '../components/EntryThumbnail.astro';
-import cdLogo from '../styles/cdr/asf-cdr.webp';
-import { getCollection, type CollectionEntry } from 'astro:content';
+import SiteLayout from '../layouts/SiteLayout.astro';
+import EntryRow from '../components/EntryRow.astro';
+import { archiveViews } from '../utils/archive';
 
-type Entry = CollectionEntry<'entries'>;
-const entries = (await getCollection('entries', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
-
-const pathFor = (e: Entry) =>
-  `/${e.data.kind === 'file' ? 'files' : e.data.kind === 'note' ? 'notes' : 'artifacts'}/${e.id}/`;
-const stamp = (e: Entry) => [
-  e.data.kind,
-  e.data.fileNo == null ? '' : String(e.data.fileNo).padStart(4, '0'),
-].filter(Boolean).join(' ');
-const formatter = new Intl.DateTimeFormat('en-GB', {
-  year: '2-digit', month: '2-digit', day: '2-digit', timeZone: 'UTC',
-});
-const caption = 'An irregular archive of electronic music, lost recordings, obscure releases and unnecessary research.';
-const views = [
-  { id: 'latest', title: 'Latest', items: entries.slice(0, 8) },
-  { id: 'featured', title: 'Featured', items: entries.filter(e => e.data.featured) },
-  { id: 'open', title: 'Open cases', items: entries.filter(e => e.data.kind === 'file' && e.data.status === 'open') },
-  { id: 'archive', title: 'Index', items: entries },
-].filter(view => view.items.length || view.id === 'latest' || view.id === 'archive');
-const shelves = [
-  { label: 'Files', path: '/files/' },
-  { label: 'Notes', path: '/notes/' },
-  { label: 'Artifacts', path: '/artifacts/' },
-];
+const views = await archiveViews();
 ---
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={caption} />
-    <title>Agent Super Files — An Irregular Archive of Electronic Music</title>
-  </head>
-  <body>
-    <div id="asf-cdr">
-      <div id="top" class="shelf">
-        <h1 class="disc">
-          <a href="#latest">
-            <img src={cdLogo.src} alt="Agent Super Files" width="540" height="540" />
-          </a>
-        </h1>
-        <nav class="selector" aria-label="Main navigation">
-          <div class="views">
-            {views.map(view => (
-              <a href={`#${view.id}`} aria-controls={view.id}><span>{view.title}</span></a>
-            ))}
-          </div>
-          <div class="sections">
-            {shelves.map(s => <a href={s.path}><span>{s.label}</span></a>)}
-          </div>
-        </nav>
-      </div>
-      <div class="catalog">
-        <main>
-          {/* The default list comes last for the CSS :target sibling selector. */}
-          {[...views].reverse().map(view => (
-            <section id={view.id} tabindex="-1" class:list={['list', { 'compact': view.id === 'archive' }]} aria-label={view.title}>
-              {!view.items.length && <p>No entries yet.</p>}
-              {view.items.map(e => (
-                <article>
-                  <a class="record" href={pathFor(e)}>
-                    <div class="artwork" aria-hidden="true">
-                      <EntryThumbnail entry={e} compact={view.id === 'archive'} />
-                    </div>
-                    <div class="copy">
-                      <div class="credit">
-                        <span>{stamp(e)}</span>
-                        {e.data.status === 'open' && <span>Open</span>}
-                        <time datetime={e.data.published.toISOString().slice(0,10)}>{formatter.format(e.data.published)}</time>
-                      </div>
-                      <h2><span>{e.data.title}</span></h2>
-                      {view.id === 'archive'
-                        ? <p>{[e.data.artists.join(', '), e.data.topics.slice(0,2).join(' / ')].filter(Boolean).join(' · ')}</p>
-                        : <p>{e.data.description}</p>}
-                    </div>
-                  </a>
-                </article>
-              ))}
-            </section>
-          ))}
-        </main>
-        <footer>
-          <p>{caption}</p>
-          {views.map(view => <a href={`#${view.id}`}>Back to top</a>)}
-        </footer>
-      </div>
-    </div>
-  </body>
-</html>
+<SiteLayout homeViews={views}>
+  {/* The default list comes last for the CSS :target sibling selector. */}
+  {[...views].reverse().map(view => (
+    <section id={view.id} tabindex="-1" class:list={['list', { 'compact': view.id === 'archive' }]} aria-label={view.title}>
+      {!view.items.length && <p>No entries yet.</p>}
+      {view.items.map(entry => <EntryRow entry={entry} compact={view.id === 'archive'} />)}
+    </section>
+  ))}
+</SiteLayout>
