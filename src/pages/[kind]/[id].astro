@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import EntryLayout from '../../layouts/EntryLayout.astro';
+import YouTube from '../../components/YouTube.astro';
 
 export async function getStaticPaths() {
   const entries = await getCollection(
@@ -31,5 +32,5 @@ const { Content } = await render(entry);
 ---
 
 <EntryLayout entry={entry}>
-  <Content />
+  <Content components={{ YouTube }} />
 </EntryLayout>

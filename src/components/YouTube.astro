@@ -1,0 +1,59 @@
+---
+import type { HTMLAttributes } from 'astro/types';
+
+type Props = HTMLAttributes<'iframe'> & { src: string; 'data-hd'?: string };
+const { src, title, 'data-hd': hd, ...attributes } = Astro.props;
+const player = new URL(src);
+const id = player.pathname.split('/')[2];
+const start = player.searchParams.get('start');
+const watch = new URL('https://www.youtube.com/watch');
+watch.searchParams.set('v', id);
+if (start) watch.searchParams.set('t', start + 's');
+const label = !title || title === 'YouTube video player' ? 'Video' : title;
+const [artist, track] = label.split(/ - (.+)/);
+const poster = hd === 'true' ? 'maxresdefault' : 'sddefault';
+---
+<div class="youtube">
+  <a class="youtube-preview" href={watch.href} aria-label={`Play ${label} on YouTube`}>
+    <span class="youtube-still">
+      <img src={`https://i.ytimg.com/vi/${id}/${poster}.jpg`} alt="" loading="lazy" decoding="async" />
+    </span>
+    <span class="youtube-label">
+      <span class="credit">YouTube</span>
+      <strong>{artist === 'Video' ? 'Play video' : artist}</strong>
+      {track && <span>{track}</span>}
+    </span>
+  </a>
+  <template>
+    <iframe {...attributes} src={src} title={label}></iframe>
+  </template>
+</div>
+<script>
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('.youtube-preview')) {
+    const image = link.querySelector('img')!;
+    const fallback = () => {
+      if (!image.src.endsWith('/hqdefault.jpg')) {
+        image.src = image.src.replace(/[^/]+\.jpg$/, 'hqdefault.jpg');
+      } else {
+        image.remove();
+      }
+    };
+    image.addEventListener('error', fallback);
+    if (image.complete && !image.naturalWidth) fallback();
+
+    // Leave modified clicks and non-JS navigation to the ordinary watch link.
+    link.addEventListener('click', event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      const frame = link.parentElement?.querySelector('template')?.content.querySelector('iframe');
+      if (!frame) return;
+      event.preventDefault();
+      const url = new URL(frame.src);
+      url.searchParams.set('autoplay', '1');
+      frame.src = url.href;
+      frame.loading = 'eager';
+      link.replaceWith(frame);
+      frame.focus({ preventScroll: true });
+      frame.scrollIntoView({ block: 'nearest' });
+    });
+  }
+</script>
