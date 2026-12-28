@@ -1,106 +1,96 @@
 ---
-import '../styles/editorial.css';
-import { getCollection } from 'astro:content';
-import type { CollectionEntry } from 'astro:content';
+import '../styles/home.css';
 import EntryThumbnail from '../components/EntryThumbnail.astro';
+import cdLogo from '../styles/cdr/asf-cdr.webp';
+import { getCollection, type CollectionEntry } from 'astro:content';
 
-// The homepage reads only published content. No changes to the content schema.
 type Entry = CollectionEntry<'entries'>;
-const entries = await getCollection('entries', ({ data }) => !data.draft);
-const latest = [...entries].sort((a, b) => b.data.published.getTime() - a.data.published.getTime()).slice(0, 8);
-const featured = entries.filter(e => e.data.featured)
+const entries = (await getCollection('entries', ({ data }) => !data.draft))
   .sort((a, b) => b.data.published.getTime() - a.data.published.getTime());
-const featuredIds = new Set(featured.slice(0, 2).map(e => e.id));
-const open = entries.filter(e => e.data.kind === 'file' && e.data.status === 'open' && !featuredIds.has(e.id))
-  .sort((a, b) => (b.data.fileNo ?? 0) - (a.data.fileNo ?? 0));
-const counts = {
-  files: entries.filter(e => e.data.kind === 'file').length,
-  notes: entries.filter(e => e.data.kind === 'note').length,
-  artifacts: entries.filter(e => e.data.kind === 'artifact').length,
-};
-const url = (e: Entry) => `/${e.data.kind === 'file' ? 'files' : e.data.kind === 'note' ? 'notes' : 'artifacts'}/${e.id}/`;
-const number = (e: Entry) => e.data.fileNo === undefined ? '' : String(e.data.fileNo).padStart(4, '0');
-const date = (d: Date) => new Intl.DateTimeFormat('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).format(d);
-const label = (e: Entry) => `${e.data.kind.toUpperCase()}${number(e) ? ' ' + number(e) : ''}`;
+
+const pathFor = (e: Entry) =>
+  `/${e.data.kind === 'file' ? 'files' : e.data.kind === 'note' ? 'notes' : 'artifacts'}/${e.id}/`;
+const stamp = (e: Entry) => [
+  e.data.kind,
+  e.data.fileNo == null ? '' : String(e.data.fileNo).padStart(4, '0'),
+].filter(Boolean).join(' ');
+const formatter = new Intl.DateTimeFormat('en-GB', {
+  year: '2-digit', month: '2-digit', day: '2-digit', timeZone: 'UTC',
+});
+const caption = 'An irregular archive of electronic music, lost recordings, obscure releases and unnecessary research.';
+const views = [
+  { id: 'latest', title: 'Latest', items: entries.slice(0, 8) },
+  { id: 'featured', title: 'Featured', items: entries.filter(e => e.data.featured) },
+  { id: 'open', title: 'Open cases', items: entries.filter(e => e.data.kind === 'file' && e.data.status === 'open') },
+  { id: 'archive', title: 'Index', items: entries },
+].filter(view => view.items.length || view.id === 'latest' || view.id === 'archive');
+const shelves = [
+  { label: 'Files', path: '/files/' },
+  { label: 'Notes', path: '/notes/' },
+  { label: 'Artifacts', path: '/artifacts/' },
+];
 ---
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
+    <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="color-scheme" content="dark" />
-    <meta name="description" content="An irregular archive of electronic & indie music, lost recordings, obscure releases and unnecessary research." />
+    <meta name="description" content={caption} />
     <title>Agent Super Files — An Irregular Archive of Electronic Music</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Newsreader:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:wght@400;600;700&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div class="page" id="top">
-      <div class="topline"><a href="/" class="mark">ASF</a><span class="genres">INDIE SLEAZE / BLOGHOUSE / NU-RAVE / ELECTROCLASH / BIG BEAT</span></div>
-      <header class="masthead">
-        <div class="identity">
-          <a href="/" class="site-title">Agent Super Files</a>
-          <p>An irregular archive of electronic music, lost recordings, obscure releases and unnecessary research.</p>
-        </div>
-      </header>
-      <nav class="nav" aria-label="Main navigation">
-        <a href="/files/">FILES</a><a href="/notes/">NOTES</a><a href="/artifacts/">ARTIFACTS</a>
-        <a href="#archive">BROWSE</a><a href="#latest">LATEST</a>
-      </nav>
-      <main>
-        <div class="lead-grid">
-          <section class="section featured" aria-labelledby="featured-heading">
-            <div class="section-head"><h2 id="featured-heading">Featured</h2></div>
-            {featured.length ? (
-              <div class="featured-list">
-                {featured.slice(0, 2).map(e => (
-                  <a class="feature-entry" href={url(e)}>
-                    <EntryThumbnail entry={e} />
-                    <div class="feature-copy">
-                      <div class="eyebrow"><span>{label(e)}</span><span class="status">{e.data.status.toUpperCase()}</span></div>
-                      <h3>{e.data.title}</h3>
-                      <div class="entry-meta">{[e.data.format, ...e.data.scenes.slice(0, 2)].filter(Boolean).join(' / ') || e.data.kind}</div>
-                      <p class="description">{e.data.description}</p>
-                      <div class="feature-footer"><span>READ FILE</span><span aria-hidden="true">↗</span></div>
+    <div id="asf-cdr">
+      <div id="top" class="shelf">
+        <h1 class="disc">
+          <a href="#latest">
+            <img src={cdLogo.src} alt="Agent Super Files" width="540" height="540" />
+          </a>
+        </h1>
+        <nav class="selector" aria-label="Main navigation">
+          <div class="views">
+            {views.map(view => (
+              <a href={`#${view.id}`} aria-controls={view.id}><span>{view.title}</span></a>
+            ))}
+          </div>
+          <div class="sections">
+            {shelves.map(s => <a href={s.path}><span>{s.label}</span></a>)}
+          </div>
+        </nav>
+      </div>
+      <div class="catalog">
+        <main>
+          {/* The default list comes last for the CSS :target sibling selector. */}
+          {[...views].reverse().map(view => (
+            <section id={view.id} tabindex="-1" class:list={['list', { 'compact': view.id === 'archive' }]} aria-label={view.title}>
+              {!view.items.length && <p>No entries yet.</p>}
+              {view.items.map(e => (
+                <article>
+                  <a class="record" href={pathFor(e)}>
+                    <div class="artwork" aria-hidden="true">
+                      <EntryThumbnail entry={e} compact={view.id === 'archive'} />
+                    </div>
+                    <div class="copy">
+                      <div class="credit">
+                        <span>{stamp(e)}</span>
+                        {e.data.status === 'open' && <span>Open</span>}
+                        <time datetime={e.data.published.toISOString().slice(0,10)}>{formatter.format(e.data.published)}</time>
+                      </div>
+                      <h2><span>{e.data.title}</span></h2>
+                      {view.id === 'archive'
+                        ? <p>{[e.data.artists.join(', '), e.data.topics.slice(0,2).join(' / ')].filter(Boolean).join(' · ')}</p>
+                        : <p>{e.data.description}</p>}
                     </div>
                   </a>
-                ))}
-              </div>
-            ) : <p class="empty">NO FEATURED FILES YET.</p>}
-          </section>
-          {open.length > 0 && <section class="section cases" aria-labelledby="cases-heading">
-            <div class="section-head"><h2 id="cases-heading">Open cases</h2></div>
-            {open.length ? (
-              <div class="case-grid">
-                {open.slice(0, 4).map(e => (
-                  <a class="case-entry" href={url(e)}>
-                    <EntryThumbnail entry={e} compact />
-                    <div class="case-copy"><div class="eyebrow"><span>{label(e)}</span></div><h3>{e.data.title}</h3><div class="entry-meta">{e.data.format || 'RESEARCH'} / {e.data.status.toUpperCase()}</div><p>{e.data.description}</p><span class="read-link">READ CASE ↗</span></div>
-                  </a>
-                ))}
-              </div>
-            ) : <p class="empty">NO OPEN CASES AT THE MOMENT.</p>}
-          </section>}
-        </div>
-        <section class="section latest" id="latest" aria-labelledby="latest-heading">
-          <div class="section-head"><h2 id="latest-heading">Latest additions</h2></div>
-          {latest.length ? (
-            <div class="table-wrap"><table><thead><tr><th scope="col">#</th><th scope="col">TITLE</th><th scope="col">TYPE</th><th scope="col">ARTIST / CREATOR</th><th scope="col">TOPICS</th><th scope="col">DATE</th><th scope="col"></th></tr></thead><tbody>
-              {latest.map(e => (<tr><td class="mono">{number(e) || '—'}</td><td><a class="entry-title" href={url(e)}>{e.data.title}</a></td><td>{e.data.kind}</td><td>{e.data.artists.join(', ') || '—'}</td><td>{e.data.topics.slice(0, 2).join(' / ') || '—'}</td><td class="mono">{date(e.data.published)}</td><td><a href={url(e)} aria-label={`Read ${e.data.title}`}>↗</a></td></tr>))}
-            </tbody></table></div>
-          ) : <p class="empty">NO ENTRIES YET.</p>}
-        </section>
-        <section class="section browse" id="archive" aria-labelledby="browse-heading">
-          <div class="section-head"><h2 id="browse-heading">Browse the archive</h2></div>
-          <div class="browse-grid">
-            <a href="/files/" class="browse-card"><div class="browse-bottom"><h3>FILES</h3><span>{counts.files}</span></div><p>Investigations, histories, mixes and long reads.</p></a>
-            <a href="/notes/" class="browse-card"><div class="browse-bottom"><h3>NOTES</h3><span>{counts.notes}</span></div><p>Observations, fragments and unfinished thoughts.</p></a>
-            <a href="/artifacts/" class="browse-card"><div class="browse-bottom"><h3>ARTIFACTS</h3><span>{counts.artifacts}</span></div><p>Scans, ephemera, recordings and physical evidence.</p></a>
-          </div>
-        </section>
-      </main>
-      <footer><span>AGENT SUPER FILES © {new Date().getFullYear()}</span><a href="#top">BACK TO TOP ↑</a></footer>
+                </article>
+              ))}
+            </section>
+          ))}
+        </main>
+        <footer>
+          <p>{caption}</p>
+          {views.map(view => <a href={`#${view.id}`}>Back to top</a>)}
+        </footer>
+      </div>
     </div>
   </body>
 </html>
