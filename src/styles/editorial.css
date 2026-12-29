@@ -89,7 +89,7 @@
 #asf-cdr .article :is(figure, img, video, audio, iframe) { min-width: 0; max-width: 100%; }
 #asf-cdr .article :is(img, video) { display: block; height: auto; margin: 0 auto; }
 #asf-cdr .article p:has(img) { margin: 1.6em 0 .4em; }
-#asf-cdr .article :is(small, figcaption, p:has(img) + p > em:only-child) {
+#asf-cdr .article :is(small, figcaption) {
   display: block;
   font: bold 14px/1.5 var(--typewriter);
   color: #49345f;
