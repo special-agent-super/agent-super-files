@@ -41,13 +41,15 @@
 #asf-cdr .entry-info dt { color: #54386e; text-transform: uppercase; }
 #asf-cdr .entry-info dd { margin: 0; }
 
-/* Keep the catalogue's Courier face and leave room for bold and italic titles. */
+/* Keep Courier for headings and catalogue details. */
+#asf-cdr .dek,
+#asf-cdr .article {
+  font: 400 clamp(17px, 1.4vw, 18px)/1.6 Verdana, Geneva, Arial, sans-serif;
+}
 #asf-cdr .article {
   margin-top: 30px;
   min-width: 0;
-  font: 400 clamp(17px, 1.4vw, 18px)/1.6 var(--typewriter);
   color: #211532;
-  -webkit-text-stroke: .012em;
 }
 #asf-cdr .article :is(p, li) { text-wrap: pretty; }
 #asf-cdr .article :is(p, ol, ul, blockquote, figure, pre, table) { margin: 0 0 1.1em; }
@@ -72,7 +74,8 @@
 #asf-cdr .article table {
   width: 100%;
   border-collapse: collapse;
-  font: 700 14px/1.45 var(--typewriter);
+  font-size: 15px;
+  line-height: 1.5;
 }
 #asf-cdr .article :is(th,td) {
   text-align: left;
@@ -91,7 +94,8 @@
 #asf-cdr .article p:has(img) { margin: 1.6em 0 .4em; }
 #asf-cdr .article :is(small, figcaption) {
   display: block;
-  font: bold 14px/1.5 var(--typewriter);
+  font-size: 14px;
+  line-height: 1.5;
   color: #49345f;
 }
 #asf-cdr .article audio { display: block; width: 100%; margin-bottom: .6em; }
