@@ -1,0 +1,29 @@
+---
+import { clips, fives } from './audio.json';
+interface Props { name: keyof typeof clips }
+const { name } = Astro.props;
+const clip = clips[name];
+const lines = 'lines' in clip ? clip.lines : [];
+const Tag = name === 'fives' ? 'figure' : lines.length ? 'blockquote' : 'div';
+const group = name === 'fives' ? 'fives' : lines.length ? 'excerpt' : 'short-clip';
+---
+<Tag class={group}>
+  <button type="button" class="listenCut" data-key={name}>
+    <span class="discPlay"><i class="symbol"></i></span>
+    <span class="cutName">{name === 'fives' ? 'Play all three “fives”' : clip.label}</span>
+    {'time' in clip && <time>{clip.time}</time>}
+  </button>
+  {lines.map(([voice, text]) => <div class="line"><b>{voice}</b><span>{text}</span></div>)}
+  {name === 'fives' && (
+    <div class="samples" style={{gridTemplateColumns: fives.map(word => word.heights.length + 'fr').join(' ')}}>
+      {fives.map(({ key, heights, time }) => (
+        <button type="button" class="sample" data-key={key} aria-label={'Play five at '+time}>
+          <svg viewBox={'0 0 '+heights.length+' 50'} preserveAspectRatio="none" aria-hidden="true">
+            <path d={heights.map((h, i) => 'M'+(i+.5)+' '+((5000-h)/100)+'V'+h/100).join('')} stroke="currentColor" fill="none" stroke-width=".79" />
+          </svg>
+          <span>{time}</span>
+        </button>
+      ))}
+    </div>
+  )}
+</Tag>

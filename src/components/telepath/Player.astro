@@ -1,0 +1,73 @@
+---
+import styles from './player.css?inline';
+import { cues } from './audio.json';
+
+function stamp(seconds: number) {
+  const clock = Math.round(seconds * 100);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return pad(Math.floor(clock/6000)) + ':' + pad(Math.floor(clock/100)%60) + '.' + pad(clock%100);
+}
+---
+<style is:inline set:html={styles}></style>
+<section id="listen" aria-label="Interactive listening copy">
+<div class="deck">
+  <div class="readout"><span id="mode">Telepath · Isolated voices</span><span class="time"><output id="now">00:00.00</output> <span id="of">/ 01:32.80</span></span></div>
+  <div class="scope">
+    <canvas id="wave" aria-hidden="true"></canvas>
+    <div id="playhead"></div>
+    <input type="range" id="scrub" min="0" max="92.8" step=".01" value="0" aria-label="Position in Telepath">
+  </div>
+  <div class="ruler" aria-hidden="true"><span>0:00</span><span>0:15</span><span>0:30</span><span>0:45</span><span>1:00</span><span>1:15</span><span>1:30</span></div>
+  <div class="captions" id="captions" role="group" aria-label="English subtitles">
+    <div class="lane upper"><b>V1</b><span>Counting voice</span></div>
+    <div class="lane lower"><b>V2</b><span>Second voice</span></div>
+  </div>
+  <div class="control">
+    <button id="transport" class="playkey" type="button"><i class="symbol"></i><span>Play</span></button>
+    <button id="reset" type="button" aria-label="Play the full recording from the beginning" title="Play the full recording from the beginning">From start</button>
+    <div class="rightkeys">
+      <select aria-label="Playback speed" id="rate" title="Speed and pitch">
+        <option value="0.7">0.7×</option><option value="0.85">0.85×</option><option value="1" selected>1×</option><option value="1.15">1.15×</option><option value="1.3">1.3×</option><option value="1.5">1.5×</option>
+      </select>
+      <button id="loop" type="button" aria-pressed="false" title="Repeat the selected passage">Loop</button>
+      <button id="cc" type="button" aria-pressed="true" aria-label="English subtitles" title="Show or hide subtitles">CC</button>
+    </div>
+  </div>
+
+</div>
+<div class="legend">Each voice has its own line. Use CC to hide the subtitles. Brackets mark a guess or a sound. […] means I can’t make out the words. Changing the speed also changes the pitch.</div>
+<div id="downgrade" hidden><div id="notice"></div><audio controls id="native" preload="none"></audio></div>
+<details id="transcript">
+  <summary>Full transcript <span>{cues.length} cues</span></summary>
+  <div class="transNote">Choose a line to hear it. The player raises the level of quiet clips. V3 marks a faint sound at the end. I’m not sure there’s a third speaker.</div>
+  <div id="rows" tabindex="0" role="group" aria-label="Timed transcript">
+    {cues.map(cue => (
+      <button class="cue" type="button" data-key={'cue'+cue.id} id={'line'+cue.id}>
+        <i class="symbol"></i><time>{stamp(cue.a)}</time><b>{cue.v}</b><span>{cue.t}</span>
+      </button>
+    ))}
+  </div>
+</details>
+<div class="downloads"><span>English subtitles</span><a download="Telepath.srt" href="/audio/telepath/Telepath.srt">SRT <span aria-hidden="true">↓</span></a><a href="/audio/telepath/Telepath.ass" download="Telepath.ass">ASS <span aria-hidden="true">↓</span></a></div>
+<noscript><audio controls preload="none" src="/audio/telepath/voices.flac"></audio></noscript>
+</section>
+<div id="dock" hidden>
+  <div class="dockTop">
+    <button id="dockPlay" type="button" class="playkey" title="Pause"><i class="symbol"></i></button>
+    <a id="dockName" href="#listen" title="Return to the main player">Telepath</a>
+    <span id="dockNow"></span>
+    <select id="dockRate" aria-label="Change playback speed"></select>
+    <button id="dockLoop" type="button" aria-pressed="false">Loop</button>
+    <button id="dockCC" type="button" aria-label="English subtitles" aria-pressed="true" title="Show or hide subtitles">CC</button>
+    <button id="close" type="button" aria-label="Stop playback and close" title="Stop and close">×</button>
+  </div>
+  <div class="captions" id="dockCaptions">
+    <div class="lane upper"><b>V1</b><span></span></div>
+    <div class="lane lower"><b>V2</b><span></span></div>
+  </div>
+</div>
+<div id="status" role="status" class="sr"></div>
+
+<script>
+  import './player.js';
+</script>
