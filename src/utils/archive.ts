@@ -26,6 +26,5 @@ export async function archiveViews() {
     { id: 'latest', title: 'Latest', items: entries.slice(0, 8) },
     { id: 'featured', title: 'Featured', items: entries.filter(e => e.data.featured) },
     { id: 'open', title: 'Open cases', items: entries.filter(e => e.data.kind === 'file' && e.data.status === 'open') },
-    { id: 'archive', title: 'Index', items: entries },
-  ].filter(view => view.items.length || view.id === 'latest' || view.id === 'archive');
+  ].filter(view => view.items.length || view.id === 'latest');
 }

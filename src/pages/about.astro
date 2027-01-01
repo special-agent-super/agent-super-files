@@ -1,0 +1,21 @@
+---
+import SiteLayout from '../layouts/SiteLayout.astro';
+import '../styles/editorial.css';
+
+const title = 'Who is Agent Super?';
+const intro = 'I listen to records. Some take considerably longer than others.';
+---
+<SiteLayout title={title} description={intro}>
+  <div class="reading">
+    <header class="entry-header">
+      <h1>{title}</h1>
+    </header>
+    <article class="article">
+      <p>{intro}</p>
+      <p>I write posts. Very occasionally and very slowly. Then I spend even longer rewriting them.</p>
+      <p>I like big beat, electroclash, dance-punk and nu&nbsp;rave. I’m particularly fond of house records on which the guitarist appears to have been left in charge.</p>
+      <p>In 2008 I ran <em>Discopunk</em>, a blog about bloghouse.</p>
+      <p>And here I am again.</p>
+    </article>
+  </div>
+</SiteLayout>

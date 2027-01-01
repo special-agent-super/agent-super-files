@@ -4,16 +4,15 @@ import { entryUrl, isoDate, shortDate, stamp, type Entry } from '../utils/archiv
 
 interface Props {
   entry: Entry;
-  compact?: boolean;
   details?: boolean;
 }
-const { entry, compact = false, details = false } = Astro.props;
+const { entry, details = false } = Astro.props;
 const { data } = entry;
 ---
 <article>
   <a class="record" href={entryUrl(entry)}>
     <div class="artwork" aria-hidden="true">
-      <EntryThumbnail entry={entry} compact={compact} />
+      <EntryThumbnail entry={entry} />
     </div>
     <div class="copy">
       <div class="credit">
@@ -22,9 +21,7 @@ const { data } = entry;
         <time datetime={isoDate(data.published)}>{shortDate.format(data.published)}</time>
       </div>
       <h2><span>{data.title}</span></h2>
-      {compact
-        ? <p>{[data.artists.join(', '), data.topics.slice(0, 2).join(' / ')].filter(Boolean).join(' · ')}</p>
-        : <p>{data.description}</p>}
+      <p>{data.description}</p>
       {details && (
         <div class="annotations">
           {[data.format, data.artists.join(', '), data.topics.slice(0, 4).join(' / ')].filter(Boolean).join(' · ')}

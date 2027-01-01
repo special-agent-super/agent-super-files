@@ -8,9 +8,9 @@ const views = await archiveViews();
 <SiteLayout homeViews={views}>
   {/* The default list comes last for the CSS :target sibling selector. */}
   {[...views].reverse().map(view => (
-    <section id={view.id} tabindex="-1" class:list={['list', { 'compact': view.id === 'archive' }]} aria-label={view.title}>
+    <section id={view.id} tabindex="-1" class="list" aria-label={view.title}>
       {!view.items.length && <p>No entries yet.</p>}
-      {view.items.map(entry => <EntryRow entry={entry} compact={view.id === 'archive'} />)}
+      {view.items.map(entry => <EntryRow entry={entry} />)}
     </section>
   ))}
 </SiteLayout>

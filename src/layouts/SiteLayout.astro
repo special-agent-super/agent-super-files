@@ -48,6 +48,9 @@ const Logo = home ? 'h1' : 'div';
               </a>
             ))}
           </div>
+          <a class="about" href="/about/" aria-current={Astro.url.pathname === '/about/' ? 'page' : undefined}>
+            <span>Who is Agent Super?</span>
+          </a>
         </nav>
       </div>
       <div class="catalog">
